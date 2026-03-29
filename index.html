@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>大田区・東京都 事業者向け補助金・助成金検索</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-serif; background: #f5f5f3; color: #1a1a1a; }
+
+.app { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+
+h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #888; margin-bottom: 1.5rem; }
+
+.search-wrap { position: relative; margin-bottom: 1rem; }
+.search-wrap input {
+  width: 100%; padding: 11px 16px 11px 42px;
+  border-radius: 8px; border: 1px solid #ddd;
+  font-size: 14px; background: #fff; color: #1a1a1a;
+}
+.search-wrap input:focus { outline: none; border-color: #378ADD; }
+.search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; opacity: 0.35; }
+
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.chip {
+  padding: 5px 13px; border-radius: 999px; font-size: 12px; cursor: pointer;
+  border: 1px solid #ddd; background: #fff; color: #666; transition: all 0.12s;
+}
+.chip.on { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; font-weight: 600; }
+.chip:hover { background: #f0f0f0; }
+
+.result-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.result-count { font-size: 13px; color: #888; }
+.sort-select {
+  font-size: 12px; padding: 4px 8px;
+  border: 1px solid #ddd; border-radius: 6px;
+  background: #fff; color: #666; cursor: pointer;
+}
+
+.grant-list { display: flex; flex-direction: column; gap: 10px; }
+.card {
+  background: #fff; border: 1px solid #e8e8e8;
+  border-radius: 12px; padding: 1rem 1.25rem;
+  cursor: pointer; transition: border-color 0.15s;
+}
+.card:hover { border-color: #bbb; }
+
+.card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
+.card-title { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.badges { display: flex; gap: 5px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+.badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.b-ota { background: #EAF3DE; color: #3B6D11; }
+.b-tokyo { background: #EEEDFE; color: #3C3489; }
+.b-cat { background: #f2f2f2; color: #666; border: 1px solid #e8e8e8; }
+
+.card-desc { font-size: 13px; color: #666; line-height: 1.6; margin-bottom: 10px; }
+.card-footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.amount { font-size: 13px; font-weight: 600; color: #185FA5; background: #E6F1FB; padding: 3px 10px; border-radius: 6px; }
+.dl-warn { font-size: 12px; color: #854F0B; font-weight: 600; }
+.dl-ok { font-size: 12px; color: #999; }
+.dl-open { font-size: 12px; color: #3B6D11; }
+
+.no-res { text-align: center; padding: 3rem 1rem; color: #999; font-size: 14px; }
+
+/* モーダル */
+.overlay {
+  display: none; position: fixed; inset: 0; z-index: 100;
+  background: rgba(0,0,0,0.35);
+  align-items: center; justify-content: center; padding: 1rem;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 14px; border: 1px solid #ddd;
+  width: 100%; max-width: 520px; padding: 1.5rem;
+  max-height: 90vh; overflow-y: auto;
+}
+.modal-close {
+  float: right; background: none; border: none;
+  font-size: 20px; cursor: pointer; color: #aaa; line-height: 1;
+}
+.modal-title { font-size: 16px; font-weight: 600; margin-bottom: 12px; padding-right: 28px; line-height: 1.4; }
+.modal-row { display: flex; gap: 8px; margin-bottom: 8px; font-size: 13px; }
+.modal-label { color: #aaa; min-width: 80px; }
+.modal-val { color: #1a1a1a; flex: 1; line-height: 1.6; }
+.divider { border: none; border-top: 1px solid #eee; margin: 12px 0; }
+.apply-btn {
+  display: block; width: 100%; padding: 10px;
+  border-radius: 8px; border: 1px solid #85B7EB;
+  background: #E6F1FB; color: #0C447C;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  text-align: center; margin-top: 14px;
+  text-decoration: none;
+}
+.apply-btn:hover { background: #d0e8f8; }
+
+footer { text-align: center; font-size: 12px; color: #bbb; margin-top: 2.5rem; }
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>大田区・東京都 事業者向け補助金・助成金</h1>
+  <p class="subtitle">中小企業・個人事業主が活用できる支援制度を検索できます</p>
+
+  <div class="search-wrap">
+    <svg class="search-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="6.5" cy="6.5" r="5" stroke="#333" stroke-width="1.5"/>
+      <path d="M10.5 10.5L14 14" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+    </svg>
+    <input id="kw" type="text" placeholder="キーワード（例：IT、設備、採用、環境…）" oninput="render()" />
+  </div>
+
+  <div class="filter-row" id="chips"></div>
+
+  <div class="result-bar">
+    <div class="result-count" id="cnt"></div>
+    <select class="sort-select" onchange="render()" id="sortSel">
+      <option value="default">並び順: 標準</option>
+      <option value="amount">補助額: 高い順</option>
+      <option value="deadline">締切: 近い順</option>
+    </select>
+  </div>
+
+  <div class="grant-list" id="list"></div>
+
+  <footer>掲載情報は参考です。申請前に各公式サイトで最新情報をご確認ください。</footer>
+</div>
+
+<div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+const grants = [
+  { id:1, title:"大田区中小企業チャレンジ奨励金", source:"大田区", cat:"新事業・研究開発",
+    desc:"新製品・新技術の開発や新事業展開に取り組む区内中小企業への奨励金。",
+    detail:"区内に主たる事業所を有する中小企業が対象。試作品製造・実験・検証にかかる費用（外注費・材料費・設備リース等）の2/3を補助。事前相談が必須で、採択後に交付申請を行う形式。",
+    amount:"最大200万円", amountNum:200, rate:"補助率2/3",
+    deadline:"2025-09-30", deadlineLabel:"2025年9月30日",
+    req:"区内事業所あり・従業員300人以下", url:"https://www.city.ota.tokyo.jp/" },
+  { id:2, title:"東京都事業承継・引継ぎ補助金", source:"東京都", cat:"事業承継",
+    desc:"事業承継・引継ぎを契機とした新たな取組（設備投資・販路開拓・DX化等）を支援。",
+    detail:"親族内承継・M&A・事業譲渡等を対象。承継後3年以内に実施する新規事業・設備投資・マーケティング施策等に適用可能。専門家へのアドバイザリー費用も対象。",
+    amount:"最大250万円", amountNum:250, rate:"補助率2/3",
+    deadline:"2025-06-30", deadlineLabel:"2025年6月30日",
+    req:"中小企業・個人事業主、承継完了から3年以内", url:"https://www.tokyo-kosha.or.jp/" },
+  { id:3, title:"大田区商店街活性化支援補助金", source:"大田区", cat:"販路拡大・集客",
+    desc:"商店街が実施するイベント・装飾・共同販促・デジタル化等への補助金。",
+    detail:"商店街振興組合・任意団体単位での申請が必要。ハロウィンや夏祭り等のイベント費、スタンプラリーシステム導入、デジタルサイネージ設置等が対象。個別店舗単体では申請不可。",
+    amount:"最大100万円", amountNum:100, rate:"補助率1/2",
+    deadline:"2025-12-28", deadlineLabel:"2025年12月28日",
+    req:"大田区内商店街組合・任意団体", url:"https://www.city.ota.tokyo.jp/" },
+  { id:4, title:"東京都テレワーク推進強化奨励金", source:"東京都", cat:"IT・DX",
+    desc:"テレワーク環境整備（PC・ソフトウェア・クラウドサービス等）に要した費用を助成。",
+    detail:"常時雇用する従業員が2人以上の都内中小企業が対象。クラウドストレージ・VPN・Web会議ツールの利用料、端末購入費、セキュリティソフト等が対象経費。",
+    amount:"最大150万円", amountNum:150, rate:"補助率1/2",
+    deadline:"2025-11-30", deadlineLabel:"2025年11月30日",
+    req:"都内中小企業・従業員2人以上", url:"https://www.metro.tokyo.lg.jp/" },
+  { id:5, title:"東京都省エネ設備導入助成", source:"東京都", cat:"設備・環境",
+    desc:"業務用エアコン・LED照明・高効率ボイラー等の省エネ設備への切り替え費用を助成。",
+    detail:"都内に事業所を持つ中小企業が対象。機器ごとに定められた省エネ基準を満たす製品に限定。省エネ診断の受診が申請要件となる場合あり。複数設備まとめて申請可能。",
+    amount:"最大1,000万円", amountNum:1000, rate:"補助率1/3",
+    deadline:"2025-08-31", deadlineLabel:"2025年8月31日",
+    req:"都内中小企業・省エネ診断受診", url:"https://www.tokyo-co2down.jp/" },
+  { id:6, title:"大田区介護・福祉人材確保補助金", source:"大田区", cat:"人材・採用",
+    desc:"区内介護・福祉事業所が新規採用した従業員の研修費・資格取得費を補助。",
+    detail:"介護保険指定事業所として区内で運営していることが要件。介護職員初任者研修・実務者研修・介護福祉士国家試験の受験費等が対象。1事業所あたり年間5名まで申請可能。",
+    amount:"1人最大30万円", amountNum:30, rate:"補助率2/3",
+    deadline:"2026-01-31", deadlineLabel:"2026年1月31日",
+    req:"区内介護保険指定事業所", url:"https://www.city.ota.tokyo.jp/" },
+  { id:7, title:"東京都創業助成金", source:"東京都", cat:"創業・スタートアップ",
+    desc:"創業5年未満の中小企業・個人事業主に対し、事業を軌道に乗せるための費用を助成。",
+    detail:"都内での創業を計画中、または創業5年未満が対象。賃借料・広告費・器具備品購入費・従業員人件費等の幅広い経費が対象。ビジネスプランの提出が必要。",
+    amount:"最大300万円", amountNum:300, rate:"補助率2/3",
+    deadline:"随時", deadlineLabel:"随時受付中",
+    req:"都内創業予定者・創業5年未満", url:"https://startup-station.jp/" },
+  { id:8, title:"大田区ものづくり技術支援補助金", source:"大田区", cat:"新事業・研究開発",
+    desc:"区内製造業者が自社技術の高度化・多角化を図るための試作・開発費用を支援。",
+    detail:"区内に工場・作業場を持つ製造業者が対象。新素材の試作、加工精度向上のための設備改良、異業種との共同開発等が対象。大学・研究機関との連携案件は加点あり。",
+    amount:"最大100万円", amountNum:100, rate:"補助率1/2",
+    deadline:"2025-10-31", deadlineLabel:"2025年10月31日",
+    req:"区内製造業・従業員100人以下", url:"https://www.city.ota.tokyo.jp/" },
+  { id:9, title:"東京都中小企業デジタル化支援助成", source:"東京都", cat:"IT・DX",
+    desc:"業務効率化・生産性向上を目的としたシステム導入・改修費用への助成。ERP・POS・受発注システム等が対象。",
+    detail:"従業員300人以下の都内中小企業が対象。既製パッケージソフトのカスタマイズ費用、クラウド型サービスの初期費用・年間利用料（最大2年分）が対象。IT導入支援事業者を通じた申請が必要。",
+    amount:"最大200万円", amountNum:200, rate:"補助率1/2",
+    deadline:"2025-07-31", deadlineLabel:"2025年7月31日",
+    req:"都内中小企業・従業員300人以下", url:"https://www.tokyo-kosha.or.jp/" },
+  { id:10, title:"東京都エネルギー転換支援助成金", source:"東京都", cat:"設備・環境",
+    desc:"化石燃料設備から電化・再エネ設備への切り替えを行う事業者を対象とした助成金。",
+    detail:"ガスボイラーから電気式ヒートポンプへの転換、ガスフォークリフトから電動フォークリフトへの切り替え等が対象。太陽光パネルとの組み合わせで助成率が上乗せされる場合あり。",
+    amount:"最大500万円", amountNum:500, rate:"補助率1/2〜2/3",
+    deadline:"2025-09-30", deadlineLabel:"2025年9月30日",
+    req:"都内中小企業・個人事業主", url:"https://www.tokyo-co2down.jp/" },
+  { id:11, title:"大田区雇用環境整備助成金", source:"大田区", cat:"人材・採用",
+    desc:"働き方改革・育児支援・障がい者雇用等の職場環境整備に取り組む区内企業を助成。",
+    detail:"育児休業取得促進のための制度整備、時短勤務導入、バリアフリー設備設置等が対象。取組内容により助成額が変動。社会保険労務士との相談費用も一部対象。",
+    amount:"最大80万円", amountNum:80, rate:"補助率2/3",
+    deadline:"2025-12-31", deadlineLabel:"2025年12月31日",
+    req:"区内中小企業・社会保険加入", url:"https://www.city.ota.tokyo.jp/" },
+  { id:12, title:"東京都販路開拓助成金", source:"東京都", cat:"販路拡大・集客",
+    desc:"展示会出展・ECサイト構築・海外展開等の販路拡大費用を助成。",
+    detail:"国内外の展示会・商談会への出展費用（ブース代・輸送費・通訳費）、自社ECサイトの構築・改修費用、海外向けカタログ・翻訳費等が対象。年間2回まで申請可能。",
+    amount:"最大150万円", amountNum:150, rate:"補助率1/2",
+    deadline:"随時", deadlineLabel:"随時受付中",
+    req:"都内中小企業・創業1年以上", url:"https://www.tokyo-kosha.or.jp/" }
+];
+
+const cats = [...new Set(grants.map(g => g.cat))];
+let activeCats = new Set();
+
+function initChips() {
+  const wrap = document.getElementById('chips');
+  ['すべて', ...cats].forEach(c => {
+    const el = document.createElement('span');
+    el.className = 'chip' + (c === 'すべて' ? ' on' : '');
+    el.textContent = c;
+    el.onclick = () => toggleCat(c);
+    wrap.appendChild(el);
+  });
+}
+
+function toggleCat(c) {
+  if (c === 'すべて') {
+    activeCats.clear();
+  } else {
+    if (activeCats.has(c)) activeCats.delete(c); else activeCats.add(c);
+  }
+  document.querySelectorAll('.chip').forEach(ch => {
+    ch.classList.remove('on');
+    if (activeCats.size === 0 && ch.textContent === 'すべて') ch.classList.add('on');
+    if (activeCats.has(ch.textContent)) ch.classList.add('on');
+  });
+  render();
+}
+
+function deadlineDays(dl) {
+  if (dl === '随時') return 9999;
+  return Math.ceil((new Date(dl) - new Date()) / 86400000);
+}
+
+function render() {
+  const kw = document.getElementById('kw').value.toLowerCase();
+  const sortVal = document.getElementById('sortSel').value;
+
+  let filtered = grants.filter(g => {
+    const catOk = activeCats.size === 0 || activeCats.has(g.cat);
+    const kwOk = !kw || [g.title, g.desc, g.cat, g.source, g.detail, g.req].some(f => f.toLowerCase().includes(kw));
+    return catOk && kwOk;
+  });
+
+  if (sortVal === 'amount') filtered.sort((a, b) => b.amountNum - a.amountNum);
+  else if (sortVal === 'deadline') filtered.sort((a, b) => deadlineDays(a.deadline) - deadlineDays(b.deadline));
+
+  document.getElementById('cnt').textContent = filtered.length + '件 見つかりました';
+
+  const list = document.getElementById('list');
+  if (!filtered.length) {
+    list.innerHTML = '<div class="no-res">条件に合う補助金が見つかりませんでした。</div>';
+    return;
+  }
+  list.innerHTML = filtered.map(g => {
+    const days = deadlineDays(g.deadline);
+    const dlCls = days === 9999 ? 'dl-open' : days <= 60 ? 'dl-warn' : 'dl-ok';
+    const dlPre = days <= 60 && days !== 9999 ? '残' + days + '日 ' : '';
+    return `<div class="card" onclick="showDetail(${g.id})">
+      <div class="card-top">
+        <div class="card-title">${g.title}</div>
+        <div class="badges">
+          <span class="badge ${g.source==='大田区'?'b-ota':'b-tokyo'}">${g.source}</span>
+          <span class="badge b-cat">${g.cat}</span>
+        </div>
+      </div>
+      <div class="card-desc">${g.desc}</div>
+      <div class="card-footer">
+        <span class="amount">${g.amount}（${g.rate}）</span>
+        <span class="${dlCls}">締切: ${dlPre}${g.deadlineLabel}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function showDetail(id) {
+  const g = grants.find(x => x.id === id);
+  const days = deadlineDays(g.deadline);
+  const dlCls = days === 9999 ? 'dl-open' : days <= 60 ? 'dl-warn' : 'dl-ok';
+  const dlSuffix = days <= 60 && days !== 9999 ? `（残${days}日）` : '';
+  document.getElementById('modal').innerHTML = `
+    <button class="modal-close" onclick="closeDetail()">✕</button>
+    <div class="modal-title">${g.title}</div>
+    <hr class="divider">
+    <div class="modal-row"><div class="modal-label">出所</div><div class="modal-val">${g.source}</div></div>
+    <div class="modal-row"><div class="modal-label">カテゴリ</div><div class="modal-val">${g.cat}</div></div>
+    <div class="modal-row"><div class="modal-label">補助額</div><div class="modal-val" style="color:#185FA5;font-weight:600">${g.amount}（${g.rate}）</div></div>
+    <div class="modal-row"><div class="modal-label">申請締切</div><div class="modal-val ${dlCls}">${g.deadlineLabel}${dlSuffix}</div></div>
+    <div class="modal-row"><div class="modal-label">対象要件</div><div class="modal-val">${g.req}</div></div>
+    <hr class="divider">
+    <div class="modal-row"><div class="modal-label">詳細</div><div class="modal-val">${g.detail}</div></div>
+    <a class="apply-btn" href="${g.url}" target="_blank">公式サイトで詳細・申請を確認 →</a>
+  `;
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeDetail() { document.getElementById('overlay').classList.remove('open'); }
+function handleOverlayClick(e) { if (e.target === document.getElementById('overlay')) closeDetail(); }
+
+initChips();
+render();
+</script>
+</body>
+</html>
