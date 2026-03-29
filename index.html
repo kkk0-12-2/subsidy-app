@@ -10,6 +10,19 @@ body { font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', sans-s
 .app { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
 h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
 .subtitle { font-size: 13px; color: #888; margin-bottom: 1.5rem; }
+
+/* タブ */
+.tabs { display: flex; gap: 0; margin-bottom: 1.5rem; border-bottom: 1.5px solid #e0e0e0; }
+.tab-btn {
+  padding: 9px 20px; font-size: 14px; font-weight: 500; cursor: pointer;
+  border: none; background: none; color: #999;
+  border-bottom: 2.5px solid transparent; margin-bottom: -1.5px;
+  transition: all 0.15s;
+}
+.tab-btn.on { color: #0C447C; border-bottom-color: #378ADD; }
+.tab-btn:hover { color: #555; }
+
+/* 検索タブ */
 .search-wrap { position: relative; margin-bottom: 1rem; }
 .search-wrap input { width: 100%; padding: 11px 16px 11px 42px; border-radius: 8px; border: 1px solid #ddd; font-size: 14px; background: #fff; color: #1a1a1a; }
 .search-wrap input:focus { outline: none; border-color: #378ADD; }
@@ -22,6 +35,8 @@ h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
 .result-count { font-size: 13px; color: #888; }
 .sort-select { font-size: 12px; padding: 4px 8px; border: 1px solid #ddd; border-radius: 6px; background: #fff; color: #666; cursor: pointer; }
 .grant-list { display: flex; flex-direction: column; gap: 10px; }
+
+/* カード共通 */
 .card { background: #fff; border: 1px solid #e8e8e8; border-radius: 12px; padding: 1rem 1.25rem; cursor: pointer; transition: border-color 0.15s; }
 .card:hover { border-color: #bbb; }
 .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 6px; }
@@ -39,6 +54,34 @@ h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
 .dl-ok { font-size: 12px; color: #999; }
 .dl-open { font-size: 12px; color: #3B6D11; font-weight: 500; }
 .no-res { text-align: center; padding: 3rem 1rem; color: #999; font-size: 14px; }
+
+/* シナリオタブ */
+.scenario-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 1.5rem; }
+.scenario-card {
+  background: #fff; border: 1px solid #e8e8e8; border-radius: 12px;
+  padding: 1rem 1.25rem; cursor: pointer; transition: all 0.15s;
+}
+.scenario-card:hover { border-color: #85B7EB; background: #f8fbff; }
+.scenario-card.selected { border-color: #378ADD; background: #E6F1FB; }
+.scenario-icon { font-size: 24px; margin-bottom: 8px; }
+.scenario-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; line-height: 1.4; }
+.scenario-desc { font-size: 12px; color: #888; line-height: 1.5; }
+
+.scenario-result { display: none; }
+.scenario-result.show { display: block; }
+.scenario-result-header {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 1rem;
+  padding-bottom: 0.75rem; border-bottom: 1px solid #eee;
+}
+.back-btn {
+  font-size: 12px; color: #888; cursor: pointer; background: none; border: 1px solid #ddd;
+  border-radius: 6px; padding: 4px 10px;
+}
+.back-btn:hover { background: #f0f0f0; }
+.scenario-result-title { font-size: 15px; font-weight: 600; }
+.scenario-note { font-size: 13px; color: #666; background: #f8f8f6; border-radius: 8px; padding: 10px 14px; margin-bottom: 1rem; line-height: 1.6; }
+
+/* モーダル */
 .overlay { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.35); align-items: center; justify-content: center; padding: 1rem; }
 .overlay.open { display: flex; }
 .modal { background: #fff; border-radius: 14px; border: 1px solid #ddd; width: 100%; max-width: 520px; padding: 1.5rem; max-height: 90vh; overflow-y: auto; }
@@ -50,37 +93,65 @@ h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
 .divider { border: none; border-top: 1px solid #eee; margin: 12px 0; }
 .apply-btn { display: block; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #85B7EB; background: #E6F1FB; color: #0C447C; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 14px; text-decoration: none; }
 .apply-btn:hover { background: #d0e8f8; }
+
 .updated { font-size: 11px; color: #bbb; text-align: right; margin-top: 2rem; }
-footer { text-align: center; font-size: 12px; color: #bbb; margin-top: 0.25rem; }
+footer { text-align: center; font-size: 12px; color: #bbb; margin-top: 0.25rem; margin-bottom: 1rem; }
 </style>
 </head>
 <body>
 <div class="app">
   <h1>大田区・東京都 事業者向け補助金・助成金</h1>
   <p class="subtitle">中小企業・個人事業主が活用できる支援制度を検索できます</p>
-  <div class="search-wrap">
-    <svg class="search-icon" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="6.5" cy="6.5" r="5" stroke="#333" stroke-width="1.5"/>
-      <path d="M10.5 10.5L14 14" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
-    </svg>
-    <input id="kw" type="text" placeholder="キーワード（例：設備、開発、創業、省エネ…）" oninput="render()" />
+
+  <div class="tabs">
+    <button class="tab-btn on" onclick="switchTab('search', this)">キーワード検索</button>
+    <button class="tab-btn" onclick="switchTab('scenario', this)">シナリオから探す</button>
   </div>
-  <div class="filter-row" id="chips"></div>
-  <div class="result-bar">
-    <div class="result-count" id="cnt"></div>
-    <select class="sort-select" onchange="render()" id="sortSel">
-      <option value="default">並び順: 標準</option>
-      <option value="amount">補助額: 高い順</option>
-      <option value="deadline">締切: 近い順</option>
-    </select>
+
+  <!-- 検索タブ -->
+  <div id="tab-search">
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 16 16" fill="none">
+        <circle cx="6.5" cy="6.5" r="5" stroke="#333" stroke-width="1.5"/>
+        <path d="M10.5 10.5L14 14" stroke="#333" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <input id="kw" type="text" placeholder="キーワード（例：設備、開発、創業、省エネ…）" oninput="renderSearch()" />
+    </div>
+    <div class="filter-row" id="chips"></div>
+    <div class="result-bar">
+      <div class="result-count" id="cnt"></div>
+      <select class="sort-select" onchange="renderSearch()" id="sortSel">
+        <option value="default">並び順: 標準</option>
+        <option value="amount">補助額: 高い順</option>
+        <option value="deadline">締切: 近い順</option>
+      </select>
+    </div>
+    <div class="grant-list" id="list"></div>
   </div>
-  <div class="grant-list" id="list"></div>
+
+  <!-- シナリオタブ -->
+  <div id="tab-scenario" style="display:none">
+    <div id="scenario-grid-wrap">
+      <div class="scenario-grid" id="scenarioGrid"></div>
+    </div>
+    <div class="scenario-result" id="scenarioResult">
+      <div class="scenario-result-header">
+        <button class="back-btn" onclick="backToScenarios()">← 一覧に戻る</button>
+        <div class="scenario-result-title" id="scenarioResultTitle"></div>
+      </div>
+      <div class="scenario-note" id="scenarioNote"></div>
+      <div class="grant-list" id="scenarioList"></div>
+    </div>
+  </div>
+
   <p class="updated">最終更新: 2026年3月</p>
   <footer>掲載情報は参考です。申請前に各公式サイトで最新情報をご確認ください。</footer>
 </div>
+
 <div class="overlay" id="overlay" onclick="handleOverlayClick(event)">
   <div class="modal" id="modal"></div>
 </div>
+
 <script>
 // ============================================================
 // 補助金データ — ここを編集して情報を追加・更新できます
@@ -170,7 +241,7 @@ const grants = [
     id:9, title:"東京都 カーボンフットプリント・グリーン製品開発助成",
     source:"東京都", cat:"設備・環境",
     desc:"サプライチェーン全体の脱炭素化に取り組む中小企業・スタートアップがCFP算定を活用したグリーン製品開発に取り組む費用を助成。",
-    detail:"温室効果ガス排出量の可視化（CFP算定）とグリーン製品開発の両方に取り組む事業者が対象。締切は2026年11月30日。",
+    detail:"温室効果ガス排出量の可視化（CFP算定）とグリーン製品開発の両方に取り組む事業者が対象。",
     amount:"最大5,000万円", amountNum:5000, rate:"要問合せ",
     deadline:"2026-11-30", deadlineLabel:"2026年11月30日",
     req:"都内中堅企業・中小企業・スタートアップ",
@@ -189,7 +260,7 @@ const grants = [
   {
     id:11, title:"IT導入補助金（国・経済産業省）",
     source:"国（経産省）", cat:"IT・DX",
-    desc:"中小企業・小規模事業者の生産性向上を目的としたITツール（ソフトウェア・クラウドサービス等）の導入費用を支援。大田区の事業者も対象。",
+    desc:"中小企業・小規模事業者の生産性向上を目的としたITツール（ソフトウェア・クラウドサービス等）の導入費用を支援。",
     detail:"IT導入支援事業者（ベンダー）を通じて申請する形式。会計・受発注・在庫管理・ECサイト構築等が対象。通期公募のため年間を通じて申請機会がある。",
     amount:"最大450万円", amountNum:450, rate:"補助率1/2〜3/4",
     deadline:"随時", deadlineLabel:"随時受付（通期公募）",
@@ -207,10 +278,74 @@ const grants = [
     url:"https://portal.monodukuri-hojo.jp/"
   }
 ];
+
 // ============================================================
-// ここまでがデータ部分（追加・編集はここだけでOK）
+// シナリオデータ — ここを編集してシナリオを追加・更新できます
+// grantIds: 上のgrantsのidを配列で指定（表示したい順に並べる）
+// ============================================================
+const scenarios = [
+  {
+    icon: "🚀",
+    title: "大田区で起業・創業したい",
+    desc: "これから事業を始める方向けの制度",
+    note: "創業初期は費用がかさみがちです。賃借料・広告費・設備費など幅広い経費に使える創業系の助成金を優先的に確認しましょう。",
+    grantIds: [8, 4, 11]
+  },
+  {
+    icon: "🏭",
+    title: "大田区に工場・事業所を構えたい",
+    desc: "立地・移転・新増設を検討している方",
+    note: "大田区は工場立地に手厚い支援が充実しています。規模に応じて複数の制度を組み合わせることも可能です。まず区に事前相談することをおすすめします。",
+    grantIds: [1, 7, 2]
+  },
+  {
+    icon: "🔬",
+    title: "新製品・新技術を開発したい",
+    desc: "試作・研究開発に挑戦する製造業の方",
+    note: "大田区は試作・開発支援が充実しています。開発フェーズ（アイデア段階〜量産化直前）によって使える制度が異なります。まず産業振興協会に相談するのがおすすめです。",
+    grantIds: [3, 12, 5]
+  },
+  {
+    icon: "💻",
+    title: "ITシステム・デジタル化を進めたい",
+    desc: "業務効率化・DXに取り組む事業者の方",
+    note: "会計ソフト・受発注システム・ECサイト構築など幅広いITツールが対象です。IT導入補助金はベンダー経由での申請なので、まず導入したいシステムのベンダーに相談するのが近道です。",
+    grantIds: [11, 4]
+  },
+  {
+    icon: "🌱",
+    title: "省エネ・脱炭素に取り組みたい",
+    desc: "設備の省エネ化・環境対応を検討中の方",
+    note: "既存設備の更新から新しいグリーン製品の開発まで、脱炭素関連の支援が近年充実しています。補助額が大きいものも多いので積極的に活用を。",
+    grantIds: [2, 9, 1]
+  },
+  {
+    icon: "👥",
+    title: "人材を採用・定着させたい",
+    desc: "採用強化・職場環境改善に取り組む方",
+    note: "採用支援・正規転換・奨学金返還支援など、人材確保を後押しする制度が複数あります。複数を組み合わせて活用するのがおすすめです。",
+    grantIds: [6, 10]
+  },
+  {
+    icon: "📣",
+    title: "展示会・販路拡大をしたい",
+    desc: "営業・PR・新市場開拓を考えている方",
+    note: "展示会出展・EC構築・新規顧客開拓など販路拡大に使える制度があります。コーディネーターが伴走してくれる大田区の支援は特におすすめです。",
+    grantIds: [4, 3]
+  },
+  {
+    icon: "🤝",
+    title: "スタートアップが大田区工場と組みたい",
+    desc: "試作・製造委託先を探しているスタートアップ",
+    note: "大田区には高い技術力を持つ中小製造業が集積しています。ユナイト助成事業を活用すると、最適な工場のマッチングから助成金・伴走支援まで一括でサポートしてもらえます。",
+    grantIds: [5, 3, 12]
+  }
+];
+// ============================================================
+// ここまでがデータ部分
 // ============================================================
 
+// --- 検索タブ ---
 const cats = [...new Set(grants.map(g => g.cat))];
 let activeCats = new Set();
 
@@ -233,7 +368,7 @@ function toggleCat(c) {
     if (activeCats.size === 0 && ch.textContent === 'すべて') ch.classList.add('on');
     if (activeCats.has(ch.textContent)) ch.classList.add('on');
   });
-  render();
+  renderSearch();
 }
 
 function deadlineDays(dl) {
@@ -241,7 +376,25 @@ function deadlineDays(dl) {
   return Math.ceil((new Date(dl) - new Date()) / 86400000);
 }
 
-function render() {
+function grantCard(g) {
+  const days = deadlineDays(g.deadline);
+  const dlCls = days === 9999 ? 'dl-open' : days <= 60 ? 'dl-warn' : 'dl-ok';
+  const dlPre = days <= 60 && days !== 9999 ? '残' + days + '日 ' : '';
+  const srcCls = g.source === '大田区' ? 'b-ota' : g.source === '東京都' ? 'b-tokyo' : 'b-kuni';
+  return `<div class="card" onclick="showDetail(${g.id})">
+    <div class="card-top">
+      <div class="card-title">${g.title}</div>
+      <div class="badges"><span class="badge ${srcCls}">${g.source}</span><span class="badge b-cat">${g.cat}</span></div>
+    </div>
+    <div class="card-desc">${g.desc}</div>
+    <div class="card-footer">
+      <span class="amount">${g.amount}</span>
+      <span class="${dlCls}">締切: ${dlPre}${g.deadlineLabel}</span>
+    </div>
+  </div>`;
+}
+
+function renderSearch() {
   const kw = document.getElementById('kw').value.toLowerCase();
   const sortVal = document.getElementById('sortSel').value;
   let filtered = grants.filter(g => {
@@ -253,26 +406,46 @@ function render() {
   else if (sortVal === 'deadline') filtered.sort((a,b) => deadlineDays(a.deadline) - deadlineDays(b.deadline));
   document.getElementById('cnt').textContent = filtered.length + '件 見つかりました';
   const list = document.getElementById('list');
-  if (!filtered.length) { list.innerHTML = '<div class="no-res">条件に合う補助金が見つかりませんでした。</div>'; return; }
-  list.innerHTML = filtered.map(g => {
-    const days = deadlineDays(g.deadline);
-    const dlCls = days === 9999 ? 'dl-open' : days <= 60 ? 'dl-warn' : 'dl-ok';
-    const dlPre = days <= 60 && days !== 9999 ? '残' + days + '日 ' : '';
-    const srcCls = g.source === '大田区' ? 'b-ota' : g.source === '東京都' ? 'b-tokyo' : 'b-kuni';
-    return `<div class="card" onclick="showDetail(${g.id})">
-      <div class="card-top">
-        <div class="card-title">${g.title}</div>
-        <div class="badges"><span class="badge ${srcCls}">${g.source}</span><span class="badge b-cat">${g.cat}</span></div>
-      </div>
-      <div class="card-desc">${g.desc}</div>
-      <div class="card-footer">
-        <span class="amount">${g.amount}</span>
-        <span class="${dlCls}">締切: ${dlPre}${g.deadlineLabel}</span>
-      </div>
-    </div>`;
-  }).join('');
+  list.innerHTML = filtered.length ? filtered.map(grantCard).join('') : '<div class="no-res">条件に合う補助金が見つかりませんでした。</div>';
 }
 
+// --- シナリオタブ ---
+function initScenarios() {
+  const grid = document.getElementById('scenarioGrid');
+  grid.innerHTML = scenarios.map((s, i) => `
+    <div class="scenario-card" onclick="showScenario(${i})">
+      <div class="scenario-icon">${s.icon}</div>
+      <div class="scenario-title">${s.title}</div>
+      <div class="scenario-desc">${s.desc}</div>
+    </div>
+  `).join('');
+}
+
+function showScenario(i) {
+  const s = scenarios[i];
+  document.getElementById('scenarioGrid').style.display = 'none';
+  const result = document.getElementById('scenarioResult');
+  result.classList.add('show');
+  document.getElementById('scenarioResultTitle').textContent = s.icon + ' ' + s.title;
+  document.getElementById('scenarioNote').textContent = s.note;
+  const matchedGrants = s.grantIds.map(id => grants.find(g => g.id === id)).filter(Boolean);
+  document.getElementById('scenarioList').innerHTML = matchedGrants.map(grantCard).join('');
+}
+
+function backToScenarios() {
+  document.getElementById('scenarioGrid').style.display = 'grid';
+  document.getElementById('scenarioResult').classList.remove('show');
+}
+
+// --- タブ切り替え ---
+function switchTab(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('tab-search').style.display = tab === 'search' ? 'block' : 'none';
+  document.getElementById('tab-scenario').style.display = tab === 'scenario' ? 'block' : 'none';
+}
+
+// --- モーダル ---
 function showDetail(id) {
   const g = grants.find(x => x.id === id);
   const days = deadlineDays(g.deadline);
@@ -298,7 +471,8 @@ function closeDetail() { document.getElementById('overlay').classList.remove('op
 function handleOverlayClick(e) { if (e.target === document.getElementById('overlay')) closeDetail(); }
 
 initChips();
-render();
+renderSearch();
+initScenarios();
 </script>
 </body>
 </html>
